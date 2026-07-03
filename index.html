@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230B0D0F'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='19'%20fill='none'%20stroke='%23C6FF3D'%20stroke-width='6'/%3E%3Crect%20x='30'%20y='5'%20width='4'%20height='54'%20fill='%23C6FF3D'/%3E%3C/svg%3E">
+  <title>Нулевой Меридиан — цифровая дизайн-студия</title>
+  <meta name="description" content="Проектируем цифровое пространство, где начинается координата ноль. Сайты, интерфейсы, генеративный дизайн.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- hero --- */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      display: flex; flex-direction: column; justify-content: center;
+      overflow: hidden;
+      padding-top: calc(var(--nav-h) + var(--space-8));
+    }
+    @media (max-height: 640px) { .hero-scroll { display: none; } }
+    #field { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 60%, transparent 30%, var(--bg-base) 85%);
+      pointer-events: none;
+    }
+    .hero .container { position: relative; z-index: 1; pointer-events: none; }
+    .hero .container a { pointer-events: auto; }
+    .hero-tag { display: block; margin-bottom: var(--space-6); color: var(--accent); }
+    .hero h1 { max-width: 14ch; margin-bottom: var(--space-8); }
+    .hero p { max-width: 44ch; margin-bottom: var(--space-12); font-size: var(--body); }
+    .hero-actions { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+    .hero-scroll {
+      position: absolute; bottom: var(--space-8); left: var(--gutter);
+      display: flex; align-items: center; gap: var(--space-3);
+      z-index: 1;
+    }
+    .hero-scroll::before {
+      content: ''; width: 48px; height: 1px; background: var(--text-low);
+    }
+
+    /* --- manifesto --- */
+    .manifesto p {
+      font-family: var(--font-display); font-weight: 500;
+      font-size: clamp(1.4rem, 2.6vw + 0.5rem, 2.6rem);
+      line-height: 1.25; color: var(--text-hi);
+      max-width: 26ch;
+    }
+    .manifesto .accent { color: var(--accent); }
+
+    /* --- services --- */
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2vw, 32px); }
+    .service .mono { display: block; margin-bottom: var(--space-8); color: var(--accent); }
+    .service h3 { margin-bottom: var(--space-3); }
+    .service p { font-size: var(--small); letter-spacing: 0.02em; text-transform: none; line-height: 1.7; }
+
+    /* --- featured projects --- */
+    .feat { display: grid; gap: var(--space-6); }
+    .feat-tile {
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+      gap: var(--space-8);
+      padding: clamp(28px, 4vh, 48px) clamp(20px, 3vw, 48px);
+      border-bottom: 1px solid var(--line-faint);
+      transition: background var(--t-ui) var(--ease-ui), padding-left var(--t-ui) var(--ease-out);
+    }
+    .feat-tile:first-child { border-top: 1px solid var(--line-faint); }
+    .feat-tile:hover { background: var(--bg-raised); padding-left: clamp(32px, 4vw, 64px); }
+    .feat-num { font-family: var(--font-mono); color: var(--text-low); font-size: var(--small); }
+    .feat-tile h3 { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 2.5vw, 2.4rem); }
+    .feat-tile .tags { color: var(--text-low); }
+    .feat-tile:hover h3 { color: var(--accent); }
+
+    /* --- stats --- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8); }
+    .stat b {
+      display: block;
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+      color: var(--text-hi); line-height: 1;
+      margin-bottom: var(--space-3);
+    }
+    .stat:hover b { color: var(--accent); transition: color var(--t-micro) var(--ease-ui); }
+
+    @media (max-width: 720px) {
+      .services-grid, .stats { grid-template-columns: 1fr; }
+      .feat-tile { grid-template-columns: auto 1fr; }
+      .feat-tile .tags { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav">
+    <a class="nav-logo" href="index.html"><span class="logo-dot"></span>Н.М.</a>
+    <nav class="nav-links">
+      <a href="index.html" data-num="01" aria-current="page">Главная</a>
+      <a href="work.html" data-num="02">Проекты</a>
+      <a href="lab.html" data-num="03">Лаборатория</a>
+      <a href="about.html" data-num="04">О студии</a>
+      <a href="contact.html" data-num="05">Контакты</a>
+    </nav>
+    <button class="nav-burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html" aria-current="page"><span class="mono">01</span>Главная</a>
+    <a href="work.html"><span class="mono">02</span>Проекты</a>
+    <a href="lab.html"><span class="mono">03</span>Лаборатория</a>
+    <a href="about.html"><span class="mono">04</span>О студии</a>
+    <a href="contact.html"><span class="mono">05</span>Контакты</a>
+  </div>
+
+  <main>
+    <!-- hero -->
+    <section class="hero">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="container">
+        <span class="mono hero-tag reveal-fade in-view">55.7558° N · 37.6173° E · цифровая студия</span>
+        <h1 class="reveal in-view">Нулевой меридиан</h1>
+        <p class="reveal-fade in-view">Проектируем цифровое пространство, где начинается координата ноль. Сайты, интерфейсы и генеративный дизайн на стыке инженерной точности и вычислительного искусства.</p>
+        <div class="hero-actions reveal-fade in-view">
+          <a class="btn magnetic" href="work.html">Смотреть проекты</a>
+          <a class="btn btn--ghost magnetic" href="contact.html">Обсудить задачу</a>
+        </div>
+      </div>
+      <div class="hero-scroll mono">скролл</div>
+    </section>
+
+    <!-- manifesto -->
+    <section class="section manifesto">
+      <div class="coord-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">01 / манифест</span>
+          <hr class="reveal-line">
+        </div>
+        <p class="reveal">Каждый проект — это <span class="accent">точка отсчёта</span>. Мы строим системы координат, в которых бренд находит своё место, а пользователь — свой маршрут.</p>
+      </div>
+    </section>
+
+    <!-- services -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">02 / что мы делаем</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="services-grid" data-stagger>
+          <div class="card scan reveal-fade">
+            <span class="mono">/ 01</span>
+            <h3>Сайты и веб-приложения</h3>
+            <p class="mono">Проектируем и разрабатываем быстрые, доступные и выразительные продукты — от лендинга до сложной платформы.</p>
+          </div>
+          <div class="card scan reveal-fade">
+            <span class="mono">/ 02</span>
+            <h3>Айдентика и дизайн-системы</h3>
+            <p class="mono">Строим визуальные языки, которые масштабируются: от логотипа до библиотеки компонентов.</p>
+          </div>
+          <div class="card scan reveal-fade">
+            <span class="mono">/ 03</span>
+            <h3>Генеративный дизайн</h3>
+            <p class="mono">Код как кисть: живые данные, шум Перлина и частицы превращаются в фирменную графику.</p>
+          </div>
+          <div class="card scan reveal-fade">
+            <span class="mono">/ 04</span>
+            <h3>Креативные инсталляции</h3>
+            <p class="mono">Интерактивные экраны и WebGL-опыты для выставок, презентаций и запусков продуктов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- featured -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">03 / избранное</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="feat" data-stagger>
+          <a class="feat-tile scan reveal-fade" href="work.html">
+            <span class="feat-num">00</span>
+            <h3>Орбита — финтех-платформа</h3>
+            <span class="tags mono">продукт · веб</span>
+          </a>
+          <a class="feat-tile scan reveal-fade" href="work.html">
+            <span class="feat-num">01</span>
+            <h3>Полюс — генеративная айдентика</h3>
+            <span class="tags mono">айдентика · код</span>
+          </a>
+          <a class="feat-tile scan reveal-fade" href="work.html">
+            <span class="feat-num">02</span>
+            <h3>Меркатор — картографический сервис</h3>
+            <span class="tags mono">данные · интерфейс</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- stats -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">04 / в цифрах</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="stats" data-stagger>
+          <div class="stat reveal-fade"><b data-count="74" data-suffix="">0</b><span class="mono">проекта запущено</span></div>
+          <div class="stat reveal-fade"><b data-count="12" data-suffix="">0</b><span class="mono">наград и шортлистов</span></div>
+          <div class="stat reveal-fade"><b data-count="9" data-suffix="">0</b><span class="mono">лет практики</span></div>
+          <div class="stat reveal-fade"><b data-count="98" data-suffix="%">0</b><span class="mono">клиентов возвращаются</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-cta magnetic" href="contact.html">Начнём проект <span>→</span></a>
+      <div class="footer-cols">
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="work.html">Проекты</a></li>
+            <li><a href="lab.html">Лаборатория</a></li>
+            <li><a href="about.html">О студии</a></li>
+            <li><a href="contact.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="mailto:hello@meridian.studio">hello@meridian.studio</a></li>
+            <li><a href="tel:+74950000000">+7 495 000-00-00</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Соцсети</h4>
+          <ul>
+            <li><a href="#" rel="noopener">Telegram</a></li>
+            <li><a href="#" rel="noopener">Behance</a></li>
+            <li><a href="#" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 · Нулевой Меридиан</span>
+        <span>55.7558° N, 37.6173° E · Москва</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

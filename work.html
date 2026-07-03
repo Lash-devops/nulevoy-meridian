@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230B0D0F'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='19'%20fill='none'%20stroke='%23C6FF3D'%20stroke-width='6'/%3E%3Crect%20x='30'%20y='5'%20width='4'%20height='54'%20fill='%23C6FF3D'/%3E%3C/svg%3E">
+  <title>Проекты — Нулевой Меридиан</title>
+  <meta name="description" content="Проекты студии «Нулевой Меридиан» — финтех, айдентика, картография, медиа, AR-навигация и e-commerce.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- hero intro --- */
+    .page-hero p { max-width: 46ch; font-size: var(--body); }
+
+    /* --- horizontal lane --- */
+    .lane-wrapper {
+      position: relative;
+    }
+    .lane-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .lane-track {
+      display: flex;
+      gap: clamp(20px, 3vw, 40px);
+      padding-inline: var(--gutter);
+      will-change: transform;
+    }
+    .proj-card {
+      position: relative;
+      flex: 0 0 auto;
+      width: min(74vw, 480px);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      transition: border-color var(--t-ui) var(--ease-ui);
+    }
+    .proj-card:hover { border-color: var(--text-low); }
+    .proj-cover {
+      position: relative;
+      height: clamp(220px, 30vh, 320px);
+      overflow: hidden;
+    }
+    .proj-cover span {
+      position: absolute; inset: -10%;
+      display: block;
+      transition: transform 500ms var(--ease-out);
+    }
+    .proj-card:hover .proj-cover span { transform: scale(1.06) translate(-1%, -1%); }
+
+    .proj-cover--0 span { background:
+      conic-gradient(from 120deg at 30% 40%, var(--accent), transparent 40%, var(--accent-2) 70%, transparent);
+    }
+    .proj-cover--1 span { background:
+      repeating-linear-gradient(115deg, var(--accent) 0 2px, transparent 2px 26px),
+      linear-gradient(160deg, var(--bg-overlay), var(--bg-void));
+    }
+    .proj-cover--2 span { background:
+      radial-gradient(circle at 25% 30%, var(--accent-2) 0%, transparent 45%),
+      radial-gradient(circle at 75% 70%, var(--accent) 0%, transparent 40%),
+      var(--bg-void);
+    }
+    .proj-cover--3 span { background:
+      repeating-conic-gradient(from 0deg, var(--bg-overlay) 0deg 8deg, var(--bg-void) 8deg 16deg);
+    }
+    .proj-cover--4 span { background:
+      linear-gradient(135deg, var(--accent-2), transparent 60%),
+      repeating-linear-gradient(0deg, transparent 0 18px, var(--line-faint) 18px 19px),
+      var(--bg-void);
+    }
+    .proj-cover--5 span { background:
+      conic-gradient(from 200deg at 70% 60%, var(--accent) 0%, var(--bg-void) 35%, var(--accent-2) 70%, var(--bg-void) 100%);
+    }
+
+    .proj-body { padding: clamp(20px, 2.6vw, 32px); }
+    .proj-index {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--text-low);
+      line-height: 1;
+      margin-bottom: var(--space-6);
+      transition: color var(--t-ui) var(--ease-ui);
+    }
+    .proj-card:hover .proj-index { color: var(--accent); }
+    .proj-body h3 { margin-bottom: var(--space-3); }
+    .proj-tags { display: block; margin-bottom: var(--space-2); }
+    .proj-year { color: var(--text-low); }
+
+    .lane-progress {
+      position: absolute;
+      left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 5vh, 56px);
+      height: 1px;
+      background: var(--line-faint);
+      z-index: 1;
+    }
+    .lane-progress b {
+      display: block; height: 100%; width: 0%;
+      background: var(--accent);
+      transform-origin: left;
+    }
+    .lane-hint {
+      position: absolute;
+      right: var(--gutter); top: clamp(24px, 6vh, 64px);
+      z-index: 1;
+    }
+
+    /* --- mobile / reduced-motion stack fallback --- */
+    .lane-stack {
+      display: none;
+      gap: var(--space-6);
+    }
+    body.no-lane-scroll .lane-wrapper { height: auto !important; }
+    body.no-lane-scroll .lane-sticky { display: none; }
+    body.no-lane-scroll .lane-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    /* --- all projects table --- */
+    .plist { display: grid; }
+    .plist-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      align-items: center;
+      gap: var(--space-6);
+      padding: clamp(20px, 3vh, 32px) clamp(16px, 2vw, 28px);
+      border-bottom: 1px solid var(--line-faint);
+      transition: background var(--t-ui) var(--ease-ui), padding-left var(--t-ui) var(--ease-out);
+    }
+    .plist-row:first-child { border-top: 1px solid var(--line-faint); }
+    .plist-row:hover { background: var(--bg-raised); padding-left: clamp(24px, 3vw, 44px); }
+    .plist-row h4 {
+      font-family: var(--font-display); font-weight: 600;
+      font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+      color: var(--text-hi);
+      transition: color var(--t-micro) var(--ease-ui);
+    }
+    .plist-row:hover h4 { color: var(--accent); }
+    .plist-row .cat { color: var(--text-mid); }
+    .plist-row .yr { color: var(--text-low); text-align: right; }
+
+    @media (max-width: 720px) {
+      .plist-row { grid-template-columns: 1fr auto; }
+      .plist-row .cat { display: none; }
+      .proj-card { width: 82vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav">
+    <a class="nav-logo" href="index.html"><span class="logo-dot"></span>Н.М.</a>
+    <nav class="nav-links">
+      <a href="index.html" data-num="01">Главная</a>
+      <a href="work.html" data-num="02" aria-current="page">Проекты</a>
+      <a href="lab.html" data-num="03">Лаборатория</a>
+      <a href="about.html" data-num="04">О студии</a>
+      <a href="contact.html" data-num="05">Контакты</a>
+    </nav>
+    <button class="nav-burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html"><span class="mono">01</span>Главная</a>
+    <a href="work.html" aria-current="page"><span class="mono">02</span>Проекты</a>
+    <a href="lab.html"><span class="mono">03</span>Лаборатория</a>
+    <a href="about.html"><span class="mono">04</span>О студии</a>
+    <a href="contact.html"><span class="mono">05</span>Контакты</a>
+  </div>
+
+  <main>
+    <!-- hero -->
+    <header class="page-hero container">
+      <span class="mono reveal-fade in-view">02 / проекты</span>
+      <h1 class="reveal in-view">Проекты</h1>
+      <p class="reveal-fade in-view">Шесть координат из портфолио студии — от финтех-платформ до генеративной айдентики. Каждый проект — отдельная система с собственной логикой и характером.</p>
+    </header>
+
+    <!-- horizontal lane -->
+    <section class="lane-wrapper" id="laneWrapper">
+      <div class="lane-sticky">
+        <div class="lane-track" id="laneTrack">
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--0"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">00</span>
+              <h3>Орбита</h3>
+              <span class="proj-tags mono">финтех-платформа · продукт · веб</span>
+              <span class="proj-year mono">2025</span>
+            </div>
+          </article>
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--1"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">01</span>
+              <h3>Полюс</h3>
+              <span class="proj-tags mono">генеративная айдентика · код</span>
+              <span class="proj-year mono">2024</span>
+            </div>
+          </article>
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--2"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">02</span>
+              <h3>Меркатор</h3>
+              <span class="proj-tags mono">картографический сервис · данные</span>
+              <span class="proj-year mono">2024</span>
+            </div>
+          </article>
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--3"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">03</span>
+              <h3>Сигнал</h3>
+              <span class="proj-tags mono">медиа-издание · редакция</span>
+              <span class="proj-year mono">2023</span>
+            </div>
+          </article>
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--4"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">04</span>
+              <h3>Азимут</h3>
+              <span class="proj-tags mono">AR-навигация · мобайл</span>
+              <span class="proj-year mono">2023</span>
+            </div>
+          </article>
+          <article class="proj-card scan">
+            <div class="proj-cover proj-cover--5"><span aria-hidden="true"></span></div>
+            <div class="proj-body">
+              <span class="proj-index">05</span>
+              <h3>Экватор</h3>
+              <span class="proj-tags mono">e-commerce · продукт</span>
+              <span class="proj-year mono">2022</span>
+            </div>
+          </article>
+        </div>
+        <span class="mono lane-hint">скролл — движение</span>
+        <div class="lane-progress"><b id="laneProgressBar"></b></div>
+      </div>
+
+      <!-- mobile / reduced-motion fallback -->
+      <div class="lane-stack container">
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--0"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">00</span>
+            <h3>Орбита</h3>
+            <span class="proj-tags mono">финтех-платформа · продукт · веб</span>
+            <span class="proj-year mono">2025</span>
+          </div>
+        </article>
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--1"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">01</span>
+            <h3>Полюс</h3>
+            <span class="proj-tags mono">генеративная айдентика · код</span>
+            <span class="proj-year mono">2024</span>
+          </div>
+        </article>
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--2"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">02</span>
+            <h3>Меркатор</h3>
+            <span class="proj-tags mono">картографический сервис · данные</span>
+            <span class="proj-year mono">2024</span>
+          </div>
+        </article>
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--3"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">03</span>
+            <h3>Сигнал</h3>
+            <span class="proj-tags mono">медиа-издание · редакция</span>
+            <span class="proj-year mono">2023</span>
+          </div>
+        </article>
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--4"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">04</span>
+            <h3>Азимут</h3>
+            <span class="proj-tags mono">AR-навигация · мобайл</span>
+            <span class="proj-year mono">2023</span>
+          </div>
+        </article>
+        <article class="proj-card">
+          <div class="proj-cover proj-cover--5"><span aria-hidden="true"></span></div>
+          <div class="proj-body">
+            <span class="proj-index">05</span>
+            <h3>Экватор</h3>
+            <span class="proj-tags mono">e-commerce · продукт</span>
+            <span class="proj-year mono">2022</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- all projects list -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">03 / все проекты</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="plist" data-stagger>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Орбита</h4>
+            <span class="cat mono">финтех-платформа</span>
+            <span class="yr mono">2025</span>
+          </a>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Полюс</h4>
+            <span class="cat mono">генеративная айдентика</span>
+            <span class="yr mono">2024</span>
+          </a>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Меркатор</h4>
+            <span class="cat mono">картографический сервис</span>
+            <span class="yr mono">2024</span>
+          </a>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Сигнал</h4>
+            <span class="cat mono">медиа-издание</span>
+            <span class="yr mono">2023</span>
+          </a>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Азимут</h4>
+            <span class="cat mono">AR-навигация</span>
+            <span class="yr mono">2023</span>
+          </a>
+          <a class="plist-row reveal-fade" href="#">
+            <h4>Экватор</h4>
+            <span class="cat mono">e-commerce</span>
+            <span class="yr mono">2022</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-cta magnetic" href="contact.html">Начнём проект <span>→</span></a>
+      <div class="footer-cols">
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="work.html">Проекты</a></li>
+            <li><a href="lab.html">Лаборатория</a></li>
+            <li><a href="about.html">О студии</a></li>
+            <li><a href="contact.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="mailto:hello@meridian.studio">hello@meridian.studio</a></li>
+            <li><a href="tel:+74950000000">+7 495 000-00-00</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Соцсети</h4>
+          <ul>
+            <li><a href="#" rel="noopener">Telegram</a></li>
+            <li><a href="#" rel="noopener">Behance</a></li>
+            <li><a href="#" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 · Нулевой Меридиан</span>
+        <span>55.7558° N, 37.6173° E · Москва</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/work.js"></script>
+</body>
+</html>

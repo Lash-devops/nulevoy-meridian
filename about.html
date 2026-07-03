@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230B0D0F'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='19'%20fill='none'%20stroke='%23C6FF3D'%20stroke-width='6'/%3E%3Crect%20x='30'%20y='5'%20width='4'%20height='54'%20fill='%23C6FF3D'/%3E%3C/svg%3E">
+  <title>О студии — Нулевой Меридиан</title>
+  <meta name="description" content="Нулевой Меридиан — студия-обсерватория на стыке инженерной точности и вычислительного искусства. Основана в 2017 году.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- page hero --- */
+    .page-hero p { max-width: 46ch; font-size: var(--body); }
+
+    /* --- timeline (meridian) --- */
+    .timeline { position: relative; }
+    .timeline-axis {
+      position: absolute;
+      top: 0; bottom: 0; left: 20px;
+      width: 1px;
+      background: var(--line-faint);
+    }
+    .timeline-progress {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1px; height: 100%;
+      background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 40%, transparent));
+      box-shadow: 0 0 12px var(--glow), 0 0 2px var(--accent);
+      transform: scaleY(0);
+      transform-origin: top;
+      will-change: transform;
+    }
+    .timeline-list {
+      list-style: none;
+      display: grid;
+      gap: clamp(48px, 8vh, 96px);
+      padding-left: 64px;
+    }
+    .timeline-item { position: relative; }
+    .timeline-dot {
+      position: absolute;
+      top: 6px; left: -49px;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      transition: background var(--t-ui) var(--ease-ui), border-color var(--t-ui) var(--ease-ui), box-shadow var(--t-ui) var(--ease-ui);
+    }
+    .timeline-dot.lit {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--glow);
+    }
+    .timeline-item .mono { color: var(--accent); display: block; margin-bottom: var(--space-3); }
+    .timeline-item h3 { margin-bottom: var(--space-3); }
+    .timeline-item p { max-width: 52ch; font-size: var(--small); letter-spacing: 0.02em; line-height: 1.7; }
+
+    @media (min-width: 900px) {
+      .timeline-axis { left: 50%; }
+      .timeline-list { padding-left: 0; gap: clamp(56px, 9vh, 112px); }
+      .timeline-item { width: calc(50% - 56px); }
+      .timeline-item:nth-child(odd) { margin-right: calc(50% + 56px); text-align: right; }
+      .timeline-item:nth-child(odd) .timeline-dot { left: auto; right: -67px; }
+      .timeline-item:nth-child(even) { margin-left: calc(50% + 56px); }
+      .timeline-item:nth-child(even) .timeline-dot { left: -67px; }
+      .timeline-item:nth-child(odd) p { margin-left: auto; }
+    }
+
+    /* --- stats (reuse index pattern) --- */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8); }
+    .stat b {
+      display: block;
+      font-family: var(--font-display); font-weight: 700;
+      font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+      color: var(--text-hi); line-height: 1;
+      margin-bottom: var(--space-3);
+    }
+    .stat:hover b { color: var(--accent); transition: color var(--t-micro) var(--ease-ui); }
+
+    /* --- team --- */
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 2vw, 32px); }
+    .member-avatar {
+      width: 100%; aspect-ratio: 1;
+      border-radius: 12px;
+      margin-bottom: var(--space-6);
+      background:
+        radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--accent) 70%, white) 0%, transparent 45%),
+        conic-gradient(from var(--hue, 0deg), var(--accent-2), var(--accent), var(--accent-2));
+      filter: saturate(0.9);
+      position: relative;
+      overflow: hidden;
+    }
+    .member-avatar::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(0,0,0,0.12) 8px 9px);
+      mix-blend-mode: multiply;
+    }
+    .member-1 .member-avatar { --hue: 0deg; }
+    .member-2 .member-avatar { --hue: 90deg; filter: hue-rotate(90deg); }
+    .member-3 .member-avatar { --hue: 180deg; filter: hue-rotate(180deg); }
+    .member-4 .member-avatar { --hue: 260deg; filter: hue-rotate(260deg); }
+    .member-name { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; color: var(--text-hi); margin-bottom: var(--space-2); }
+    .member-role { display: block; }
+
+    /* --- principles --- */
+    .principles-list { display: grid; gap: clamp(32px, 5vh, 64px); }
+    .principle {
+      display: grid; grid-template-columns: auto 1fr; align-items: baseline;
+      gap: clamp(16px, 3vw, 40px);
+      padding-bottom: clamp(32px, 5vh, 64px);
+      border-bottom: 1px solid var(--line-faint);
+    }
+    .principle:last-child { border-bottom: none; padding-bottom: 0; }
+    .principle-num {
+      font-family: var(--font-mono); color: var(--text-low);
+      font-size: clamp(1rem, 1.5vw, 1.4rem);
+    }
+    .principle h3 {
+      font-size: clamp(1.6rem, 3vw, 2.6rem);
+      font-weight: 600;
+      max-width: 16ch;
+      margin-bottom: var(--space-3);
+    }
+    .principle p { font-size: var(--small); max-width: 48ch; }
+
+    @media (max-width: 720px) {
+      .team-grid, .stats { grid-template-columns: 1fr 1fr; }
+      .principle { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .team-grid, .stats { grid-template-columns: 1fr; }
+      .timeline-axis { left: 6px; }
+      .timeline-list { padding-left: 32px; }
+      .timeline-dot { left: -27px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav">
+    <a class="nav-logo" href="index.html"><span class="logo-dot"></span>Н.М.</a>
+    <nav class="nav-links">
+      <a href="index.html" data-num="01">Главная</a>
+      <a href="work.html" data-num="02">Проекты</a>
+      <a href="lab.html" data-num="03">Лаборатория</a>
+      <a href="about.html" data-num="04" aria-current="page">О студии</a>
+      <a href="contact.html" data-num="05">Контакты</a>
+    </nav>
+    <button class="nav-burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html"><span class="mono">01</span>Главная</a>
+    <a href="work.html"><span class="mono">02</span>Проекты</a>
+    <a href="lab.html"><span class="mono">03</span>Лаборатория</a>
+    <a href="about.html" aria-current="page"><span class="mono">04</span>О студии</a>
+    <a href="contact.html"><span class="mono">05</span>Контакты</a>
+  </div>
+
+  <main>
+    <!-- page hero -->
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono reveal-fade in-view">04 / о студии</span>
+        <h1 class="reveal in-view">О студии</h1>
+        <p class="reveal-fade in-view">Нулевой Меридиан — студия-обсерватория на стыке инженерной точности и вычислительного искусства. Мы работаем с 2017 года, превращая координаты идей в цифровые продукты.</p>
+      </div>
+    </section>
+
+    <!-- timeline -->
+    <section class="section timeline">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">01 / хронология</span>
+          <hr class="reveal-line">
+        </div>
+        <div style="position: relative;">
+          <div class="timeline-axis">
+            <div class="timeline-progress" data-timeline-progress></div>
+          </div>
+          <ol class="timeline-list" data-timeline-list>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2017</span>
+              <h3>Основание студии</h3>
+              <p>Три инженера и один художник арендуют комнату на чердаке и формулируют манифест: точность как форма выразительности.</p>
+            </li>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2019</span>
+              <h3>Первый международный проект</h3>
+              <p>Разработка цифровой инсталляции для берлинской биеннале открывает студии выход на европейский рынок.</p>
+            </li>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2021</span>
+              <h3>Запуск генеративного направления</h3>
+              <p>Формируется отдельная лаборатория кода и данных — генеративная графика становится частью каждого проекта.</p>
+            </li>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2023</span>
+              <h3>Награда и шортлист Awwwards</h3>
+              <p>Проект «Полюс» получает Site of the Day и попадает в шортлист премии за генеративную айдентику.</p>
+            </li>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2025</span>
+              <h3>Открытие лаборатории</h3>
+              <p>Отдельное пространство для экспериментов с WebGL, шейдерами и физическими инсталляциями.</p>
+            </li>
+            <li class="timeline-item reveal-fade">
+              <span class="timeline-dot" data-timeline-dot></span>
+              <span class="mono">2026</span>
+              <h3>Сегодня</h3>
+              <p>14 человек, 74 запущенных проекта и один и тот же вопрос в начале каждой задачи: где здесь точка отсчёта?</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- stats -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">02 / в цифрах</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="stats" data-stagger>
+          <div class="stat reveal-fade"><b data-count="74" data-suffix="">0</b><span class="mono">проекта запущено</span></div>
+          <div class="stat reveal-fade"><b data-count="12" data-suffix="">0</b><span class="mono">наград и шортлистов</span></div>
+          <div class="stat reveal-fade"><b data-count="9" data-suffix="">0</b><span class="mono">лет практики</span></div>
+          <div class="stat reveal-fade"><b data-count="14" data-suffix="">0</b><span class="mono">человек в команде</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- team -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">03 / команда</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="team-grid" data-stagger>
+          <div class="card scan reveal-fade member-1">
+            <div class="member-avatar" aria-hidden="true"></div>
+            <span class="member-name">Анна Светлова</span>
+            <span class="mono member-role">арт-директор</span>
+          </div>
+          <div class="card scan reveal-fade member-2">
+            <div class="member-avatar" aria-hidden="true"></div>
+            <span class="member-name">Игорь Багров</span>
+            <span class="mono member-role">техлид</span>
+          </div>
+          <div class="card scan reveal-fade member-3">
+            <div class="member-avatar" aria-hidden="true"></div>
+            <span class="member-name">Марина Кольцова</span>
+            <span class="mono member-role">генеративный художник</span>
+          </div>
+          <div class="card scan reveal-fade member-4">
+            <div class="member-avatar" aria-hidden="true"></div>
+            <span class="member-name">Дмитрий Осин</span>
+            <span class="mono member-role">продюсер</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- principles -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">04 / принципы</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="principles-list">
+          <div class="principle reveal">
+            <span class="principle-num mono">01</span>
+            <div>
+              <h3>Точность прежде эффектов</h3>
+              <p>Любая анимация и любой пиксель подчинены задаче. Если эффект не работает на цель — его не будет в проекте.</p>
+            </div>
+          </div>
+          <div class="principle reveal">
+            <span class="principle-num mono">02</span>
+            <div>
+              <h3>Код — это материал</h3>
+              <p>Мы проектируем в браузере и в редакторе одновременно: система координат рождается из логики, а не поверх неё.</p>
+            </div>
+          </div>
+          <div class="principle reveal">
+            <span class="principle-num mono">03</span>
+            <div>
+              <h3>Меньше, но глубже</h3>
+              <p>Мы берём меньше проектов в работу, чтобы у каждого было пространство для точного решения, а не компромисса.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-cta magnetic" href="contact.html">Начнём проект <span>→</span></a>
+      <div class="footer-cols">
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="work.html">Проекты</a></li>
+            <li><a href="lab.html">Лаборатория</a></li>
+            <li><a href="about.html">О студии</a></li>
+            <li><a href="contact.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="mailto:hello@meridian.studio">hello@meridian.studio</a></li>
+            <li><a href="tel:+74950000000">+7 495 000-00-00</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Соцсети</h4>
+          <ul>
+            <li><a href="#" rel="noopener">Telegram</a></li>
+            <li><a href="#" rel="noopener">Behance</a></li>
+            <li><a href="#" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 · Нулевой Меридиан</span>
+        <span>55.7558° N, 37.6173° E · Москва</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/about.js"></script>
+</body>
+</html>

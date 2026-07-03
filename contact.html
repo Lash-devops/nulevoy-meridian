@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230B0D0F'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='19'%20fill='none'%20stroke='%23C6FF3D'%20stroke-width='6'/%3E%3Crect%20x='30'%20y='5'%20width='4'%20height='54'%20fill='%23C6FF3D'/%3E%3C/svg%3E">
+  <title>Контакты — Нулевой Меридиан</title>
+  <meta name="description" content="Свяжитесь со студией «Нулевой Меридиан» — расскажите о задаче, и мы ответим в течение дня.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- aura --- */
+    .aura {
+      position: fixed;
+      top: 0; left: 0;
+      width: 600px; height: 600px;
+      margin: -300px 0 0 -300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      filter: blur(40px);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+    .aura--static {
+      top: 30%; left: 50%;
+      transform: translate(-50%, -50%) !important;
+    }
+
+    /* --- hero email --- */
+    .contact-hero { position: relative; z-index: 1; }
+    .email-wrap { margin-top: var(--space-8); }
+    .email-link {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(1.3rem, 5vw, 5rem);
+      color: var(--text-hi);
+      line-height: 1.05;
+      white-space: nowrap;
+      transition: color var(--t-ui) var(--ease-ui);
+    }
+    .email-link:hover { color: var(--accent); }
+    .email-link .letter {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    /* --- content grid --- */
+    .contact-grid {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: clamp(32px, 6vw, 96px);
+      align-items: start;
+    }
+
+    /* --- form --- */
+    .field {
+      position: relative;
+      margin-bottom: var(--space-8);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 18px 10px;
+      font-family: var(--font-body);
+      font-size: var(--body);
+      color: var(--text-hi);
+      transition: border-color var(--t-micro) var(--ease-ui);
+    }
+    .field textarea { min-height: 140px; resize: vertical; }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { outline: none; border-color: var(--accent); }
+    .field label {
+      position: absolute;
+      left: 19px; top: 21px;
+      font-family: var(--font-body);
+      font-size: var(--body);
+      color: var(--text-low);
+      pointer-events: none;
+      transform-origin: left top;
+      transition: transform var(--t-micro) var(--ease-ui), color var(--t-micro) var(--ease-ui), top var(--t-micro) var(--ease-ui);
+    }
+    .field input:focus + label,
+    .field input.filled + label,
+    .field select:focus + label,
+    .field select.filled + label,
+    .field textarea:focus + label,
+    .field textarea.filled + label {
+      top: 9px;
+      transform: scale(0.72);
+      color: var(--accent);
+    }
+    .field select { appearance: none; cursor: pointer; }
+    .field select:invalid { color: var(--text-low); }
+    .field-error {
+      display: block;
+      min-height: 1.2em;
+      margin-top: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--small);
+      color: #FF5D5D;
+    }
+    .field.has-error input,
+    .field.has-error select,
+    .field.has-error textarea {
+      border-color: #FF5D5D;
+    }
+
+    .form-success {
+      padding: clamp(32px, 5vw, 56px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg-raised);
+    }
+    .form-success h3 { margin-bottom: var(--space-3); color: var(--accent); }
+    .form-success p { font-size: var(--body); }
+    .form-success[hidden] { display: none; }
+
+    /* --- info columns --- */
+    .info-cols {
+      display: grid;
+      gap: var(--space-8);
+    }
+    .info-item h4 {
+      font-family: var(--font-mono);
+      font-size: var(--small);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-low);
+      font-weight: 400;
+      margin-bottom: var(--space-3);
+    }
+    .info-item p, .info-item a {
+      font-family: var(--font-body);
+      font-size: var(--body);
+      color: var(--text-hi);
+    }
+    .info-item a:hover { color: var(--accent); }
+
+    .info-row {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-8);
+      margin-top: var(--space-32);
+      padding-top: var(--space-12);
+      border-top: 1px solid var(--line-faint);
+    }
+    .info-row .mono span { display: block; margin-top: var(--space-2); color: var(--text-mid); text-transform: none; letter-spacing: 0.02em; }
+
+    @media (max-width: 900px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .info-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 360px) {
+      .field input, .field select, .field textarea { padding: 20px 14px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav">
+    <a class="nav-logo" href="index.html"><span class="logo-dot"></span>Н.М.</a>
+    <nav class="nav-links">
+      <a href="index.html" data-num="01">Главная</a>
+      <a href="work.html" data-num="02">Проекты</a>
+      <a href="lab.html" data-num="03">Лаборатория</a>
+      <a href="about.html" data-num="04">О студии</a>
+      <a href="contact.html" data-num="05" aria-current="page">Контакты</a>
+    </nav>
+    <button class="nav-burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html"><span class="mono">01</span>Главная</a>
+    <a href="work.html"><span class="mono">02</span>Проекты</a>
+    <a href="lab.html"><span class="mono">03</span>Лаборатория</a>
+    <a href="about.html"><span class="mono">04</span>О студии</a>
+    <a href="contact.html" aria-current="page"><span class="mono">05</span>Контакты</a>
+  </div>
+
+  <div class="aura" aria-hidden="true"></div>
+
+  <main>
+    <!-- hero -->
+    <section class="page-hero contact-hero">
+      <div class="container">
+        <span class="mono reveal-fade in-view">05 / контакты</span>
+        <h1 class="reveal in-view">Контакты</h1>
+        <p class="reveal-fade in-view">Расскажите о задаче — ответим в течение дня.</p>
+        <div class="email-wrap">
+          <a class="email-link reveal-fade in-view" id="email-link" href="mailto:hello@meridian.studio">hello@meridian.studio</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- form + info -->
+    <section class="section">
+      <div class="container contact-grid">
+        <div>
+          <div class="section-head">
+            <span class="mono">06 / заявка</span>
+            <hr class="reveal-line">
+          </div>
+
+          <form id="contact-form" class="reveal-fade" novalidate>
+            <div class="field">
+              <input type="text" id="cf-name" name="name" autocomplete="name" required>
+              <label for="cf-name">Имя</label>
+              <span class="field-error" id="cf-name-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <input type="email" id="cf-email" name="email" autocomplete="email" required>
+              <label for="cf-email">Email</label>
+              <span class="field-error" id="cf-email-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <select id="cf-budget" name="budget" required>
+                <option value="" disabled selected hidden></option>
+                <option value="lt-500">&lt; 500 тыс ₽</option>
+                <option value="500-1500">500 тыс – 1,5 млн ₽</option>
+                <option value="gt-1500">&gt; 1,5 млн ₽</option>
+                <option value="discuss">обсудим</option>
+              </select>
+              <label for="cf-budget">Бюджет</label>
+              <span class="field-error" id="cf-budget-error" aria-live="polite"></span>
+            </div>
+
+            <div class="field">
+              <textarea id="cf-message" name="message" required></textarea>
+              <label for="cf-message">О проекте</label>
+              <span class="field-error" id="cf-message-error" aria-live="polite"></span>
+            </div>
+
+            <button type="submit" class="btn magnetic">Отправить</button>
+          </form>
+
+          <div class="form-success" id="form-success" role="status" aria-live="polite" hidden>
+            <h3>Принято.</h3>
+            <p>Ответим в течение дня.</p>
+          </div>
+        </div>
+
+        <aside class="info-cols">
+          <div class="info-item">
+            <h4>Адрес</h4>
+            <p>Москва, Бумажный проезд, 14</p>
+          </div>
+          <div class="info-item">
+            <h4>Телефон</h4>
+            <a href="tel:+74950000000">+7 495 000-00-00</a>
+          </div>
+          <div class="info-item">
+            <h4>Telegram</h4>
+            <a href="https://t.me/meridian_studio" target="_blank" rel="noopener">@meridian_studio</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- hours -->
+    <section class="section">
+      <div class="container">
+        <div class="info-row">
+          <div class="mono">адрес<span>Москва, Бумажный проезд, 14</span></div>
+          <div class="mono">телефон<span>+7 495 000-00-00</span></div>
+          <div class="mono">telegram<span>@meridian_studio</span></div>
+          <div class="mono">часы<span>пн–пт 10:00–19:00 МСК</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-cta magnetic" href="contact.html">Начнём проект <span>→</span></a>
+      <div class="footer-cols">
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="work.html">Проекты</a></li>
+            <li><a href="lab.html">Лаборатория</a></li>
+            <li><a href="about.html">О студии</a></li>
+            <li><a href="contact.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="mailto:hello@meridian.studio">hello@meridian.studio</a></li>
+            <li><a href="tel:+74950000000">+7 495 000-00-00</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Соцсети</h4>
+          <ul>
+            <li><a href="#" rel="noopener">Telegram</a></li>
+            <li><a href="#" rel="noopener">Behance</a></li>
+            <li><a href="#" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 · Нулевой Меридиан</span>
+        <span>55.7558° N, 37.6173° E · Москва</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>

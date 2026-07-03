@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0D0F">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='12'%20fill='%230B0D0F'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='19'%20fill='none'%20stroke='%23C6FF3D'%20stroke-width='6'/%3E%3Crect%20x='30'%20y='5'%20width='4'%20height='54'%20fill='%23C6FF3D'/%3E%3C/svg%3E">
+  <title>Лаборатория — Нулевой Меридиан</title>
+  <meta name="description" content="Экспериментальная площадка студии: генеративные паттерны в реальном времени, интерференция волн и живые структуры кода.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@400;500;700&family=Martian+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* --- lab hero --- */
+    .page-hero .lab-intro { max-width: 46ch; font-size: var(--body); }
+
+    /* --- lab stage --- */
+    .lab-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: clamp(20px, 2.5vw, 32px);
+      align-items: start;
+    }
+    .lab-canvas-wrap {
+      position: relative;
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+    }
+    #labCanvas { width: 100%; height: 100%; display: block; }
+    .lab-canvas-wrap::after {
+      content: '';
+      position: absolute; inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-2) 12%, transparent);
+    }
+
+    .lab-panel {
+      background: var(--bg-raised);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(20px, 2.5vw, 28px);
+      display: flex; flex-direction: column;
+      gap: var(--space-8);
+    }
+    .lab-panel h2 {
+      font-size: var(--h3);
+      margin-bottom: var(--space-2);
+    }
+    .lab-field { display: grid; gap: var(--space-3); }
+    .lab-field-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .lab-field-head span:first-child { color: var(--text-mid); font-size: var(--small); letter-spacing: 0.06em; text-transform: uppercase; }
+    .lab-field-head span.val { color: var(--accent-2); font-family: var(--font-mono); font-size: var(--small); }
+
+    /* range slider — matches accent-2 blue thumb */
+    .lab-range {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 2px;
+      background: var(--line-faint);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .lab-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 20%, transparent);
+      cursor: pointer;
+      transition: box-shadow var(--t-micro) var(--ease-ui), transform var(--t-micro) var(--ease-ui);
+    }
+    .lab-range::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 28%, transparent);
+      transform: scale(1.05);
+    }
+    .lab-range::-moz-range-thumb {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-2);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 20%, transparent);
+      cursor: pointer;
+      transition: box-shadow var(--t-micro) var(--ease-ui), transform var(--t-micro) var(--ease-ui);
+    }
+    .lab-range::-moz-range-thumb:hover {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-2) 28%, transparent);
+      transform: scale(1.05);
+    }
+    .lab-range::-moz-range-track {
+      background: var(--line-faint);
+      height: 2px;
+      border-radius: 999px;
+    }
+
+    .lab-actions { display: flex; flex-direction: column; gap: var(--space-3); }
+    .lab-actions .btn,
+    .lab-actions .btn--ghost {
+      width: 100%;
+      justify-content: center;
+      padding: 14px 24px;
+    }
+
+    /* --- experiments grid --- */
+    .exp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 32px); }
+    .exp-card canvas {
+      width: 100%; aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      background: var(--bg-overlay);
+      margin-bottom: var(--space-6);
+    }
+    .exp-card .mono { display: block; margin-bottom: var(--space-3); color: var(--accent-2); }
+    .exp-card p { font-size: var(--small); letter-spacing: 0.02em; line-height: 1.7; }
+
+    @media (max-width: 900px) {
+      .lab-stage { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .exp-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 360px) {
+      .lab-panel { padding: var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-nav">
+    <a class="nav-logo" href="index.html"><span class="logo-dot"></span>Н.М.</a>
+    <nav class="nav-links">
+      <a href="index.html" data-num="01">Главная</a>
+      <a href="work.html" data-num="02">Проекты</a>
+      <a href="lab.html" data-num="03" aria-current="page">Лаборатория</a>
+      <a href="about.html" data-num="04">О студии</a>
+      <a href="contact.html" data-num="05">Контакты</a>
+    </nav>
+    <button class="nav-burger" aria-label="Меню" aria-expanded="false"><span></span><span></span></button>
+  </header>
+  <div class="mobile-menu">
+    <a href="index.html"><span class="mono">01</span>Главная</a>
+    <a href="work.html"><span class="mono">02</span>Проекты</a>
+    <a href="lab.html" aria-current="page"><span class="mono">03</span>Лаборатория</a>
+    <a href="about.html"><span class="mono">04</span>О студии</a>
+    <a href="contact.html"><span class="mono">05</span>Контакты</a>
+  </div>
+
+  <main>
+    <!-- page hero -->
+    <section class="page-hero">
+      <div class="container">
+        <span class="mono reveal-fade in-view">03 / лаборатория</span>
+        <h1 class="reveal in-view">Лаборатория</h1>
+        <p class="lab-intro reveal-fade in-view">Экспериментальная площадка студии — здесь мы тестируем генеративные паттерны в реальном времени: интерференция волн, шум и живые структуры, из которых потом рождается фирменная графика.</p>
+      </div>
+    </section>
+
+    <!-- generative playground -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">01 / генератор</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="lab-stage reveal-fade">
+          <div class="lab-canvas-wrap">
+            <canvas id="labCanvas" aria-label="Генеративный паттерн интерференции волн"></canvas>
+          </div>
+          <div class="lab-panel">
+            <div>
+              <h2>Параметры</h2>
+              <span class="mono">управление в реальном времени</span>
+            </div>
+
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <span>Частота</span>
+                <span class="val" id="freqVal">4.0</span>
+              </div>
+              <input class="lab-range" type="range" id="freqRange" min="1" max="10" step="0.1" value="4">
+            </div>
+
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <span>Плотность</span>
+                <span class="val" id="densVal">24</span>
+              </div>
+              <input class="lab-range" type="range" id="densRange" min="8" max="48" step="1" value="24">
+            </div>
+
+            <div class="lab-field">
+              <div class="lab-field-head">
+                <span>Искажение</span>
+                <span class="val" id="distVal">0.5</span>
+              </div>
+              <input class="lab-range" type="range" id="distRange" min="0" max="1" step="0.01" value="0.5">
+            </div>
+
+            <div class="lab-actions">
+              <button class="btn magnetic" id="saveFrame" type="button">Сохранить кадр</button>
+              <button class="btn btn--ghost magnetic" id="randomize" type="button">Случайно</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- experiments -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="mono">02 / эксперименты</span>
+          <hr class="reveal-line">
+        </div>
+        <div class="exp-grid" data-stagger>
+          <div class="card scan reveal-fade exp-card">
+            <canvas class="exp-thumb" data-freq="2.2" data-dens="16" data-dist="0.2" aria-hidden="true"></canvas>
+            <span class="mono">Шум 001</span>
+            <p>Поле течений — медленные низкочастотные потоки с минимальным искажением.</p>
+          </div>
+          <div class="card scan reveal-fade exp-card">
+            <canvas class="exp-thumb" data-freq="6.5" data-dens="30" data-dist="0.75" aria-hidden="true"></canvas>
+            <span class="mono">Шум 002</span>
+            <p>Интерференция — плотная сетка на высокой частоте с сильным искажением.</p>
+          </div>
+          <div class="card scan reveal-fade exp-card">
+            <canvas class="exp-thumb" data-freq="3.8" data-dens="42" data-dist="0.1" aria-hidden="true"></canvas>
+            <span class="mono">Шум 003</span>
+            <p>Решётка — плотное регулярное поле с почти нулевым искажением.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="footer-cta magnetic" href="contact.html">Начнём проект <span>→</span></a>
+      <div class="footer-cols">
+        <div>
+          <h4>Навигация</h4>
+          <ul>
+            <li><a href="index.html">Главная</a></li>
+            <li><a href="work.html">Проекты</a></li>
+            <li><a href="lab.html">Лаборатория</a></li>
+            <li><a href="about.html">О студии</a></li>
+            <li><a href="contact.html">Контакты</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Контакты</h4>
+          <ul>
+            <li><a href="mailto:hello@meridian.studio">hello@meridian.studio</a></li>
+            <li><a href="tel:+74950000000">+7 495 000-00-00</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Соцсети</h4>
+          <ul>
+            <li><a href="#" rel="noopener">Telegram</a></li>
+            <li><a href="#" rel="noopener">Behance</a></li>
+            <li><a href="#" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-meta mono">
+        <span>© 2026 · Нулевой Меридиан</span>
+        <span>55.7558° N, 37.6173° E · Москва</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/lab.js"></script>
+</body>
+</html>
